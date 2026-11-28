@@ -333,6 +333,8 @@ test('the about page tells the story and is linked from the footer', async ({ pa
   await page.locator('.site-footer').getByRole('link', { name: 'About Night Out' }).click();
   await expect(page.locator('h1')).toHaveText('About Night Out');
   await expect(page.locator('main')).toContainText('the whole plan and its votes live in the link');
+  for (const sel of ['meta[property="og:image"]', 'script[type="application/ld+json"]']) await expect(page.locator(sel)).toHaveCount(1);
+  JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
   await axe(page);
 });
 
