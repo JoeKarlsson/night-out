@@ -52,21 +52,31 @@ Prose is capped at 70ch (`.status`, `.share`, `.about p`, `.site-footer p`).
 
 Spacing scale (`style.css`): `--space-1 .25rem`, `--space-2 .5rem`, `--space-3 1rem`, `--space-4 1.5rem`, `--space-5 2rem`, `--space-6 3rem`, `--space-7 4rem`.
 
-- **Column:** header, main and footer share padding `--column: max(var(--gutter), calc((100% - 1440px) / 2))`, so content is at most 1440 px wide and centered. Gutter 1rem, 2rem from 700 px (`style.css`).
-- **Map and list (`.layout`):** one column on phones (map first, 50svh tall, 280-520 px); from 900 px, two columns `3fr` map and `2fr` list (min 320 px), with the map sticky at `min(70svh, 720px)` tall.
+- **Column:** header, main and footer share padding `--column: max(var(--gutter), calc((100% - 1440px) / 2))`, so content is at most 1440 px wide and centered (`style.css`).
+- **Map and list (`.layout`):** map first, then the list; side by side on wide screens (see Responsive behavior).
 - **Pick list:** rows 56 px min height; the "Start the vote" button sticks to the bottom of the screen, full width, above the safe-area inset (`.sticky-action`).
-- **Demo map:** a pre-rendered image centered at its own size, 900×720, or 600×520 under 600 px, so the dots line up (`.static-map`, `src/static-map.js`).
-- **Breakpoints:** 599 (small demo map), 700 (wider gutter), 900 (map beside list).
-- **At 2560 px:** content stops at 1440 px and centers; the footer's `--surface` band runs full width.
+- **Demo map:** a pre-rendered image centered at its own size so the dots line up (`.static-map`, `src/static-map.js`).
 
-## 5. Shapes and depth
+## 5. Responsive behavior
+
+Mobile first: three `min-width`/`max-width` media queries in `src/style.css`, no container queries, no JS width checks. The header is the brand alone, so there is no nav to collapse.
+
+- **Breakpoints:**
+  - **599 px and under** (`style.css:297`): the demo map image drops from 900×720 to 600×520. The image is wider than a phone either way; `.static-map` clips it (`overflow: hidden`) around its center, so the edges are cropped, never scrolled.
+  - **700 px** (`style.css:28`): the side gutter grows from 1rem to 2rem.
+  - **900 px** (`style.css:216`): `.layout` goes from one column to two, `minmax(0, 3fr)` map beside `minmax(320px, 2fr)` list; the map turns sticky at `min(70svh, 720px)` tall. Under 900 px the map sits above the list at 50svh, clamped to 280-520 px (`style.css:230`).
+- **Phone (390 px) and 320 px:** checked headless on the home page (demo running), the demo's vote page (`?fast`) and About (2026-12-08): nothing scrolls sideways. Buttons and the share input fill the width and wrap (`.actions` is a wrapping flex row); "Start the vote" stays pinned to the bottom above the safe-area inset. `e2e/app.spec.js` checks 320 and 390 px for sideways scroll on every run.
+- **Wide (2560 px):** content stops at 1440 px (`--page-max`, `style.css:23`) and centers on `--bg`; the footer's `--surface` band runs the full width (`style.css:501`). `e2e/app.spec.js` checks the pick view stays in the centered column at 2560 px.
+- **Touch:** no `(hover: hover)` or `(pointer: coarse)` rules. Tap targets: `.button` 48 px (`style.css:150`), pick rows and vote buttons 56 px (`:357`, `:424`), share input 48 px (`:410`), brand 44 px (`:122`). The pick checkboxes are 24 px, but the whole 56 px row is their label, so the row is the target. Footer and attribution links are inline text, 15-18 px tall. The live map uses MapLibre's `cooperativeGestures` (two fingers to pan on a phone, so one finger scrolls the page) with rotation off (`src/map.js:43`, `:49`).
+
+## 6. Shapes and depth
 
 - **Radius:** `--radius: 0.5rem` on buttons, rows, banner, map, inputs and feed items; vote bars `1rem` (a pill); map dots round.
 - **Borders:** 2 px on buttons (pink), the share input (`--muted`), vote buttons (transparent until voted or hovered), and map dots (`--bg`, so they lift off the map).
 - **Shadows:** none, except the inset pink edge that flashes on a new crowd vote (`crowd-arrive`).
 - **Depth:** surfaces step from `--bg` to `--surface`; no overlays or modals.
 
-## 6. Components
+## 7. Components
 
 ### Buttons
 
@@ -116,7 +126,7 @@ Spacing scale (`style.css`): `--space-1 .25rem`, `--space-2 .5rem`, `--space-3 1
 
 Dots are `aria-hidden`: the list next to the map is the accessible version (`src/map.js`).
 
-## 7. Motion
+## 8. Motion
 
 | What | Duration | Easing | Source |
 |---|---|---|---|
@@ -129,7 +139,7 @@ Buttons and links change color instantly; there are no CSS transitions.
 
 Reduced motion (`prefers-reduced-motion: reduce`): every transition and animation is off and scrolling is instant (`style.css`); the crowd-feed flash only runs under `no-preference`; the autoplay demo skips its timed steps and jumps straight to the finished demo vote (`startAutoplay` in `src/main.js`). The simulated friends still vote over time.
 
-## 8. Do's and don'ts
+## 9. Do's and don'ts
 
 There is no `DECISIONS.md`; these come from the code.
 
@@ -141,17 +151,18 @@ There is no `DECISIONS.md`; these come from the code.
 - **Don't** add web fonts, shadows, gradients or a light theme; none exist in `style.css`.
 - **Don't** put simulated votes in the link; they're on screen only and say so (`index.html`, `README.md`).
 
-## 9. Example prompts
+## 10. Example prompts
 
 1. "Add a 'Remove my vote' button under the vote list: a secondary `.button` (transparent, 2 px `#ff2e88` border, `#f4f1f8` text, 600 weight, 48 px tall, 0.5rem radius) that turns white with `#14111c` text on hover and gets the 3 px `#f6e86b` focus ring; disabled (muted border and text) when you haven't voted."
 2. "Show each bar's opening hours in the pick list: a second meta line in `--muted` `#c9c3d6` at 0.9375rem under the place name, inside the existing 56 px `--surface` row; no new colors."
 3. "Mark the leading bar on the vote page: add a 'Leading' word after its vote count in `--pink-text` `#ff6aa9` (no badge, no box); announce a change of leader in the `#vote-status` line (yellow `#f6e86b`, `role=status`, fixed 1.5em height) rather than a popup."
 
-## 10. Known gaps
+## 11. Known gaps
 
 - No `DECISIONS.md`, so there are no dated verdicts; the do's and don'ts are the code's own patterns.
 - Pressed (`:active`) states are not styled anywhere.
 - A checked place row isn't highlighted beyond its checkbox (no `:has(:checked)` style); hover on place rows is not styled.
 - Vote buttons have no disabled style.
+- Footer and map attribution links are inline text, under the 44 px tap target.
 - Headings use the browser's default bold; no weight is set in `style.css`.
 - The fiord map style's own colors come from OpenFreeMap and aren't listed here.
