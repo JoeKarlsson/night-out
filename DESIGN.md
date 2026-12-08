@@ -83,7 +83,7 @@ Spacing scale (`style.css`): `--space-1 .25rem`, `--space-2 .5rem`, `--space-3 1
 | Inline link | `--pink-text`, underlined (0.15em offset) | `--text` | not styled | 3 px `--moon` ring | n/a |
 | Brand | `--text`, 700, no underline, 44 px min height | `--text` (no change) | not styled | Ring | n/a |
 | Skip link | Off screen | | | Drops in top left: `--moon` fill, `--bg` text | |
-| Link styled as button (About page "Plan a night out") | `.button.primary` | Same as button | not styled | Ring | n/a |
+| Link styled as button (About and 404 pages, "Plan a night out") | `.button.primary`; `a.button` is `inline-flex` so the 48 px min height applies to a link too | Same as button | not styled | Ring | n/a |
 
 ### Inputs and lists
 

@@ -335,6 +335,7 @@ test('the about page tells the story and is linked from the footer', async ({ pa
   await expect(page.locator('main')).toContainText('the whole plan and its votes live in the link');
   for (const sel of ['meta[property="og:image"]', 'script[type="application/ld+json"]']) await expect(page.locator(sel)).toHaveCount(1);
   JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+  expect((await page.getByRole('link', { name: 'Plan a night out' }).boundingBox()).height).toBeGreaterThanOrEqual(44);
   await axe(page);
 });
 

@@ -156,6 +156,12 @@ main:focus {
   cursor: pointer;
 }
 
+/* A link is inline, so min-height would not apply without this */
+a.button {
+  display: inline-flex;
+  align-items: center;
+}
+
 .button.primary {
   background: var(--pink);
   color: var(--on-pink);
