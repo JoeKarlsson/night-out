@@ -74,7 +74,7 @@ Spacing scale (`style.css`): `--space-1 .25rem`, `--space-2 .5rem`, `--space-3 1
 |---|---|---|---|---|---|
 | `.button` (secondary) | Transparent, 2 px `--pink` border, `--text`, 600, 48 px min height, 0.5rem radius | `--text` fill and border, `--bg` text | not styled (`:active`) | 3 px `--moon` outline, 2 px offset | Transparent, `--muted` border and text, not-allowed cursor |
 | `.button.primary` | `--pink` fill, `--on-pink` text | Same white swap | not styled | Same ring | Same as secondary disabled ("Start the vote" until two bars are picked; "Find bars near me" while searching) |
-| `.vote-button` | `--surface` row, name left, count right in `--muted`, vote bar underneath, 2 px transparent border, 56 px min height | Border `--text` | Your vote (`aria-pressed="true"`): 2 px `--pink` border; count says ", yours" | Same ring | not styled |
+| `.vote-button` | `--surface` row, name left, count right in `--muted`, vote bar underneath, 2 px transparent border, 56 px min height | Border `--text`; your vote keeps its pink border | Your vote (`aria-pressed="true"`): 2 px `--pink` border, also under the pointer; count says ", yours" | Same ring | not styled |
 
 ### Links
 
@@ -152,6 +152,6 @@ There is no `DECISIONS.md`; these come from the code.
 - No `DECISIONS.md`, so there are no dated verdicts; the do's and don'ts are the code's own patterns.
 - Pressed (`:active`) states are not styled anywhere.
 - A checked place row isn't highlighted beyond its checkbox (no `:has(:checked)` style); hover on place rows is not styled.
-- Vote buttons have no disabled style; hovering your own vote swaps its pink border for white, so the "yours" border disappears under the pointer.
+- Vote buttons have no disabled style.
 - Headings use the browser's default bold; no weight is set in `style.css`.
 - The fiord map style's own colors come from OpenFreeMap and aren't listed here.
