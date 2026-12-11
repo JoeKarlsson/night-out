@@ -156,11 +156,14 @@ test('a location that never comes falls back to Honolulu bars, then offers it wh
       },
     });
   });
+  await page.clock.install();
   await page.goto('./');
   await takeOver(page);
   await page.getByRole('button', { name: 'Find bars near me' }).click();
   await expect(page.locator('#pick-status')).toHaveText('Finding you…');
-  await expect(page.locator('#pick-status')).toContainText("real bars in Honolulu's Chinatown", { timeout: 6000 });
+  // The page gives up on the location after 5 s
+  await page.clock.runFor(5000);
+  await expect(page.locator('#pick-status')).toContainText("real bars in Honolulu's Chinatown");
   await expect(page.getByLabel(/Bar 35/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Use my location' })).toBeHidden();
 
@@ -207,6 +210,7 @@ test('Overpass and Nominatim down shows made-up bars; a refused location shows H
 
 test('the demo plays itself to the vote, and friends vote without touching the link', async ({ page }) => {
   const { errors } = await stubNetwork(page);
+  await page.clock.install();
   await page.goto('./?fast');
   await expect(page.locator('h1')).toHaveText('Vote on tonight');
   await expect(page.locator('#vote-list li')).toHaveCount(3);
@@ -238,7 +242,7 @@ test('the demo plays itself to the vote, and friends vote without touching the l
   expect(linkVotes(link)).toEqual({});
 
   // A refresh brings back the same crowd
-  await page.waitForTimeout(1500);
+  await page.clock.runFor(1500);
   const settled = await feed.locator('li').allTextContents();
   await page.reload();
   await expect(feed.locator('li')).toHaveText(settled);
@@ -257,11 +261,13 @@ test('the demo plays itself to the vote, and friends vote without touching the l
 
 test('a tap stops the demo where it is', async ({ page }) => {
   await stubNetwork(page);
+  await page.clock.install();
   await page.goto('./');
   await expect(page.locator('#demo-banner')).toContainText('Tap anywhere to take over');
   await page.locator('.lede').first().click();
   await expect(page.locator('#demo-banner')).toBeHidden();
-  await page.waitForTimeout(6500);
+  // Past the last autoplay step, at 3.6 s
+  await page.clock.runFor(6500);
   await expect(page.locator('h1')).toHaveText('Where are we going tonight?');
 });
 
@@ -280,10 +286,12 @@ test('a shared plan link opens that plan and never autoplays', async ({ page, br
   const link = (await demoPlanLink(page)).replace('?fast', '');
   const other = await browser.newPage();
   await stubNetwork(other);
+  await other.clock.install();
   await other.goto(link);
   await expect(other.locator('h1')).toHaveText('Vote on tonight');
   await expect(other.locator('#demo-banner')).toBeHidden();
-  await other.waitForTimeout(2000);
+  // Past where autoplay would have opened its own plan, at 3.6 s
+  await other.clock.runFor(6500);
   expect(new URL(other.url()).hash).toBe(new URL(link).hash);
   await other.close();
 });
