@@ -1,0 +1,6 @@
+# Public by design: IndexNow reads this key from a file at the site root.
+72bd865a718455fb34c1e0f58ab93b3ffd8a30fb:.github/workflows/ci.yml:generic-api-key:100
+# 2015 keys from the first commit, both dead (checked 2026-12-11): Uber's API answers "Invalid OAuth 2.0
+# credentials provided" for the server token, and Google's geocoder answers "The provided API key is invalid".
+c87bd80d03999ae7f26fd9d27d5df858b0b45cd5:client/templates/finalize-night-out/final-launch-list-item.js:generic-api-key:19
+c87bd80d03999ae7f26fd9d27d5df858b0b45cd5:client/templates/set-night-out/map.js:gcp-api-key:7
