@@ -4,6 +4,9 @@ on:
   push:
     branches: [master]
   pull_request:
+  # Weekly, for the link check in build: a map or data credit (OpenStreetMap, OpenFreeMap) can die between commits
+  schedule:
+    - cron: "17 6 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -95,6 +98,8 @@ jobs:
 
   deploy:
     needs: build
+    # the weekly run only checks links; master is already deployed
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     # A normal run takes about 15 seconds
     timeout-minutes: 10
