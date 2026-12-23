@@ -27,7 +27,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.2",
-    "vite": "8.4.2"
+    "vite": "8.4.4"
   },
   "dependencies": {
     "maplibre-gl": "6.21.0"
