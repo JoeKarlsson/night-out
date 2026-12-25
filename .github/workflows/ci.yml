@@ -17,6 +17,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Dependabot can bump package.json but not a container image, so the image tag comes from package.json
+  playwright-version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: read
+        run: |
+          version=$(jq -er '.devDependencies["@playwright/test"]' package.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
   test:
     runs-on: ubuntu-latest
     # A normal run takes about 2.5 minutes
@@ -41,13 +56,14 @@ jobs:
           path: test-results/
           retention-days: 7
 
-  # Screenshots depend on the fonts installed, so they run in the same pinned
+  # Screenshots depend on the fonts installed, so they run in the same
   # Playwright image the baselines were rendered in (see README)
   visual:
+    needs: playwright-version
     runs-on: ubuntu-latest
     # A normal run takes under a minute
     timeout-minutes: 10
-    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    container: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
     env:
       VISUAL: '1'
       HOME: /root
