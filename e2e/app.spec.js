@@ -220,13 +220,16 @@ test('the demo plays itself to the vote, and friends vote without touching the l
   await expect(page.locator('#vote-map .static-map img')).toBeVisible();
   await expect(page.locator('#vote-map .map-dot-bar')).toHaveCount(3);
   // The image in index.html is the size DEMO_VIEW says, so the dots land on the right streets
-  const img = await page.locator('#vote-map .static-map img').evaluate((el) => ({
-    src: el.currentSrc, natural: [el.naturalWidth, el.naturalHeight], shown: [el.width, el.height], viewport: innerWidth,
-  }));
+  const img = await page.locator('#vote-map .static-map img').evaluate(async (el) => {
+    // The file's own pixels: el.naturalWidth depends on whether the browser picked src (1x) or srcset (2x)
+    const file = new Image();
+    file.src = el.currentSrc;
+    await file.decode();
+    return { src: el.currentSrc, pixels: [file.naturalWidth, file.naturalHeight], shown: [el.width, el.height], viewport: innerWidth };
+  });
   const size = img.viewport <= DEMO_VIEW.small.maxWidth ? DEMO_VIEW.small : DEMO_VIEW.large;
   expect(img.src).toContain(size === DEMO_VIEW.small ? 'demo-map-small' : 'demo-map-large');
-  // naturalWidth is density-corrected: a 2x image of the right size reports the CSS size
-  expect(img.natural).toEqual([size.width, size.height]);
+  expect(img.pixels).toEqual([size.width * 2, size.height * 2]);
   expect(img.shown).toEqual([size.width, size.height]);
   expect(await page.evaluate(() => performance.getEntriesByType('resource').some((r) => r.name.includes('maplibre-gl')))).toBe(false);
   await expect(page.getByText("Friends' votes are simulated in this demo")).toBeVisible();
